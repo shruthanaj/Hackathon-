@@ -10,8 +10,8 @@ GigRakshak is an AI-powered parametric insurance platform that protects gig deli
 
 | | Link |
 |---|---|
-| 🚀 **Live App** | **https://gigshield-frontend-xjr7.onrender.com** |
-| 🔧 **Backend API** | https://gigshield-backend-jvf4.onrender.com/api/health |
+| 🚀 **Live App** | **https://gigshield-frontend-sh-v3-final.onrender.com** |
+| 🔧 **Backend API** | https://gigshield-backend-p3-v3-final-sh.onrender.com/api/health |
 | 📂 **GitHub Repo** | https://github.com/shruthanaj/Trailbytes |
 
 > ⚠️ Hosted on Render free tier — first load may take **30–50 seconds** to wake up. After that, it's fast!
@@ -59,7 +59,7 @@ GigRakshak is an AI-powered parametric insurance platform that protects gig deli
 
 ## 🗂️ Demo Flow
 
-### Worker App — https://gigshield-frontend-xjr7.onrender.com
+### Worker App — https://gigshield-frontend-sh-v3-final.onrender.com
 1. Login with demo credentials → you're **Arjun Kumar, Swiggy, Velachery**
 2. **Dashboard** → Click any "Simulate Disruption" button → watch CDS jump to RED
 3. **My Policy** → See AI premium breakdown, 6 triggers, standard exclusions
