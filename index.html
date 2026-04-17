@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280">
+<title>GigRakshak — DEVTrails 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --navy:#050d1a;
+  --navy2:#0a1628;
+  --teal:#00c9a7;
+  --teal2:#00a589;
+  --amber:#f59e0b;
+  --amber2:#fbbf24;
+  --coral:#f97316;
+  --white:#f0f4ff;
+  --muted:#7b8db0;
+  --card:#0d1e38;
+  --slide-w:1280px;
+  --slide-h:720px;
+}
+html,body{width:100%;height:100%;background:#000;overflow:hidden}
+#stage{
+  width:var(--slide-w);height:var(--slide-h);
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  background:var(--navy);
+  overflow:hidden;
+  font-family:'DM Sans',sans-serif;
+}
+
+/* ── BACKGROUND GRID ── */
+#stage::before{
+  content:'';position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(0,201,167,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,201,167,.04) 1px, transparent 1px);
+  background-size:60px 60px;
+  pointer-events:none;
+}
+
+/* ── SLIDE SYSTEM ── */
+.slide{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  justify-content:center;align-items:center;
+  opacity:0;pointer-events:none;
+  transition:none;
+  padding:60px;
+}
+.slide.active{opacity:1;pointer-events:all}
+.slide.enter{animation:slideIn .7s cubic-bezier(.22,1,.36,1) forwards}
+.slide.exit{animation:slideOut .5s cubic-bezier(.4,0,1,1) forwards}
+@keyframes slideIn{
+  from{opacity:0;transform:translateY(40px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes slideOut{
+  from{opacity:1;transform:translateY(0)}
+  to{opacity:0;transform:translateY(-30px)}
+}
+
+/* ── PROGRESS BAR ── */
+#progress-bar{
+  position:absolute;bottom:0;left:0;height:3px;
+  background:linear-gradient(90deg,var(--teal),var(--amber));
+  width:0%;transition:width .1s linear;
+  z-index:100;
+}
+#slide-counter{
+  position:absolute;bottom:20px;right:30px;
+  font-family:'Syne',sans-serif;font-size:13px;
+  color:var(--muted);letter-spacing:.1em;z-index:100;
+}
+#controls{
+  position:absolute;bottom:15px;left:50%;transform:translateX(-50%);
+  display:flex;gap:12px;z-index:100;
+}
+.dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.15);cursor:pointer;transition:all .3s}
+.dot.active{background:var(--teal);transform:scale(1.3)}
+#play-btn{
+  position:absolute;top:20px;right:20px;
+  background:rgba(0,201,167,.1);border:1px solid rgba(0,201,167,.3);
+  color:var(--teal);padding:8px 18px;border-radius:20px;
+  font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;
+  z-index:100;transition:all .2s;
+}
+#play-btn:hover{background:rgba(0,201,167,.2)}
+#nav-prev,#nav-next{
+  position:absolute;top:50%;transform:translateY(-50%);
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+  color:var(--white);width:40px;height:40px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;z-index:100;font-size:18px;transition:all .2s;
+}
+#nav-prev:hover,#nav-next:hover{background:rgba(0,201,167,.15);border-color:var(--teal)}
+#nav-prev{left:15px}
+#nav-next{right:15px}
+
+/* ── LOGO BADGE ── */
+.logo-badge{
+  position:absolute;top:28px;left:40px;
+  display:flex;align-items:center;gap:10px;
+}
+.logo-shield{
+  width:32px;height:32px;
+  background:linear-gradient(135deg,var(--teal),var(--teal2));
+  clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+  display:flex;align-items:center;justify-content:center;
+}
+.logo-text{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--white)}
+.logo-text span{color:var(--teal)}
+
+/* ── TAG CHIP ── */
+.chip{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(0,201,167,.1);border:1px solid rgba(0,201,167,.25);
+  color:var(--teal);padding:6px 14px;border-radius:20px;
+  font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;
+}
+
+/* ── FADE ANIMATION HELPERS ── */
+.fade-up{opacity:0;transform:translateY(30px);transition:all .6s cubic-bezier(.22,1,.36,1)}
+.fade-up.show{opacity:1;transform:translateY(0)}
+.fade-right{opacity:0;transform:translateX(-30px);transition:all .6s cubic-bezier(.22,1,.36,1)}
+.fade-right.show{opacity:1;transform:translateX(0)}
+
+/* ══════════════════════════════════════════════════════ */
+/* SLIDE 1 — THE HOOK */
+/* ══════════════════════════════════════════════════════ */
+#slide-1{
+  background:var(--navy);
+  justify-content:flex-start;
+  align-items:flex-start;
+  padding:80px;
+}
+.s1-rain-bg{
+  position:absolute;inset:0;overflow:hidden;pointer-events:none;
+}
+.raindrop{
+  position:absolute;width:1px;background:linear-gradient(to bottom,transparent,rgba(0,150,200,.3));
+  animation:rain linear infinite;
+}
+@keyframes rain{from{top:-100px}to{top:820px}}
+.s1-persona{
+  position:absolute;right:80px;top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:16px;
+}
+.persona-avatar{
+  width:160px;height:160px;border-radius:50%;
+  background:linear-gradient(135deg,#1a3a5c,#0d1e38);
+  border:2px solid rgba(0,201,167,.3);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  position:relative;overflow:hidden;
+}
+.persona-avatar::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(0,201,167,.05),transparent);
+}
+.avatar-icon{font-size:60px;line-height:1}
+.persona-name{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--white)}
+.persona-sub{font-size:12px;color:var(--muted)}
+.income-cards{display:flex;flex-direction:column;gap:10px;width:200px}
+.income-card{
+  background:var(--card);border:1px solid rgba(255,255,255,.08);
+  border-radius:12px;padding:14px 16px;
+}
+.income-card .label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.income-card .value{font-family:'Syne',sans-serif;font-size:24px;font-weight:700;margin-top:4px}
+.income-card.good .value{color:var(--teal)}
+.income-card.bad .value{color:var(--coral)}
+.loss-badge{
+  background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.3);
+  color:var(--coral);border-radius:8px;padding:8px 14px;
+  font-size:12px;font-weight:500;text-align:center;width:200px;
+}
+.s1-content{display:flex;flex-direction:column;gap:20px;max-width:620px;margin-top:60px}
+.s1-eyebrow{font-size:13px;color:var(--teal);letter-spacing:.15em;text-transform:uppercase;font-weight:500}
+.s1-headline{
+  font-family:'Syne',sans-serif;font-size:52px;font-weight:800;
+  color:var(--white);line-height:1.1;
+}
+.s1-headline .hl{color:var(--teal)}
+.s1-headline .hl2{color:var(--coral)}
+.s1-body{font-size:17px;color:var(--muted);line-height:1.65;max-width:500px}
+.s1-stat{
+  display:flex;align-items:baseline;gap:8px;margin-top:8px;
+}
+.s1-stat .num{font-family:'Syne',sans-serif;font-size:42px;font-weight:800;color:var(--amber)}
+.s1-stat .desc{font-size:15px;color:var(--muted);max-width:220px;line-height:1.4}
+
+/* ══════════════════════════════════════════════════════ */
+/* SLIDE 2 — INTRODUCE GIGRAKSHAK */
+/* ══════════════════════════════════════════════════════ */
+#slide-2{background:var(--navy);text-align:center;gap:28px}
+.s2-shield{
+  width:120px;height:120px;
+  background:linear-gradient(135deg,rgba(0,201,167,.15),rgba(0,165,137,.05));
+  clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(0,201,167,.2);
+  position:relative;
+}
+.s2-shield svg{width:54px;height:54px}
+.s2-title{
+  font-family:'Syne',sans-serif;font-size:72px;font-weight:800;
+  color:var(--white);letter-spacing:-.02em;
+}
+.s2-title span{color:var(--teal)}
+.s2-tagline{font-size:20px;color:var(--muted);max-width:680px;line-height:1.6}
+.s2-tagline strong{color:var(--white)}
+.s2-pills{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.pill{
+  background:var(--card);border:1px solid rgba(255,255,255,.1);
+  color:var(--white);padding:10px 20px;border-radius:40px;
+  font-size:14px;display:flex;align-items:center;gap:8px;
+}
+.pill-dot{width:8px;height:8px;border-radius:50%}
+.s2-oneliner{
+  font-family:'Syne',sans-serif;font-size:16px;color:var(--muted);
+  border-top:1px solid rgba(255,255,255,.06);padding-top:20px;
+  max-width:700px;
+}
+.s2-oneliner span{color:var(--amber)}
+
+/* ══════════════════════════════════════════════════════ */
+/* SLIDE 3 — HOW IT WORKS */
+/* ══════════════════════════════════════════════════════ */
+#slide-3{background:var(--navy);flex-direction:column;gap:0;justify-content:flex-start;padding-top:70px}
+.s3-header{text-align:center;margin-bottom:48px}
+.s3-title{font-family:'Syne',sans-serif;font-size:42px;font-weight:800;color:var(--white)}
+.s3-title span{color:var(--teal)}
+.steps-row{display:flex;align-items:flex-start;gap:0;width:100%;padding:0 60px}
+.step{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:14px;
+  position:relative;opacity:0;transform:translateY(30px);
+  transition:all .5s cubic-bezier(.22,1,.36,1);
+}
+.step.show{opacity:1;transform:translateY(0)}
+.step-num{
+  width:52px;height:52px;border-radius:50%;
+  border:2px solid;display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-size:18px;font-weight:800;
+  position:relative;z-index:2;background:var(--navy);
+}
+.step-line{
+  position:absolute;top:26px;left:calc(50% + 26px);
+  right:calc(-50% + 26px);height:2px;
+  background:linear-gradient(90deg,rgba(255,255,255,.15),rgba(255,255,255,.05));
+}
+.step:last-child .step-line{display:none}
+.step-icon{font-size:28px}
+.step-label{
+  font-family:'Syne',sans-serif;font-size:15px;font-weight:700;
+  color:var(--white);text-align:center;
+}
+.step-desc{font-size:12.5px;color:var(--muted);text-align:center;line-height:1.5;max-width:140px}
+.step-tag{
+  font-size:11px;font-weight:500;padding:4px 10px;border-radius:10px;
+  text-transform:uppercase;letter-spacing:.06em;
+}
+.step:nth-child(1) .step-num{border-color:var(--teal);color:var(--teal)}
+.step:nth-child(1) .step-tag{background:rgba(0,201,167,.1);color:var(--teal)}
+.step:nth-child(2) .step-num{border-color:var(--amber);color:var(--amber)}
+.step:nth-child(2) .step-tag{background:rgba(245,158,11,.1);color:var(--amber)}
+.step:nth-child(3) .step-num{border-color:var(--coral);color:var(--coral)}
+.step:nth-child(3) .step-tag{background:rgba(249,115,22,.1);color:var(--coral)}
+.step:nth-child(4) .step-num{border-color:#a78bfa;color:#a78bfa}
+.step:nth-child(4) .step-tag{background:rgba(167,139,250,.1);color:#a78bfa}
+
+.scenario-box{
+  margin:36px 80px 0;
+  background:var(--card);border:1px solid rgba(0,201,167,.15);
+  border-radius:16px;padding:24px 32px;
+  display:flex;align-items:center;gap:32px;width:calc(100% - 160px);
+}
+.scenario-label{font-size:11px;color:var(--teal);text-transform:uppercase;letter-spacing:.1em;font-weight:500;margin-bottom:6px}
+.scenario-text{font-size:14px;color:var(--white);line-height:1.5}
+.scenario-divider{width:1px;height:60px;background:rgba(255,255,255,.08)}
+.payout-badge{
+  background:rgba(0,201,167,.1);border:1px solid rgba(0,201,167,.3);
+  border-radius:12px;padding:12px 20px;text-align:center;white-space:nowrap;
+}
+.payout-amount{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--teal)}
+.payout-label{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* ══════════════════════════════════════════════════════ */
+/* SLIDE 4 — AI + FRAUD */
+/* ══════════════════════════════════════════════════════ */
+#slide-4{background:var(--navy);flex-direction:row;align-items:stretch;padding:0;gap:0}
+.s4-left{
+  flex:1;padding:70px 50px;display:flex;flex-direction:column;gap:24px;
+  border-right:1px solid rgba(255,255,255,.06);
+}
+.s4-right{
+  flex:1;padding:70px 50px;display:flex;flex-direction:column;gap:24px;
+}
+.s4-section-title{
+  font-family:'Syne',sans-serif;font-size:13px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.15em;color:var(--muted);
+}
+.s4-big-title{
+  font-family:'Syne',sans-serif;font-size:36px;font-weight:800;color:var(--white);
+  line-height:1.15;
+}
+.s4-big-title span{color:var(--amber)}
+.zone-map{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  flex:1;
+}
+.zone-card{
+  background:var(--card);border-radius:12px;padding:16px;
+  display:flex;flex-direction:column;gap:8px;
+  border:1px solid rgba(255,255,255,.06);
+  position:relative;overflow:hidden;
+  opacity:0;transform:scale(.95);
+  transition:all .4s cubic-bezier(.22,1,.36,1);
+}
+.zone-card.show{opacity:1;transform:scale(1)}
+.zone-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:2px 2px 0 0;
+}
+.zone-card.low::before{background:var(--teal)}
+.zone-card.med::before{background:var(--amber)}
+.zone-card.high::before{background:var(--coral)}
+.zone-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--white)}
+.zone-risk{font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:500}
+.zone-card.low .zone-risk{color:var(--teal)}
+.zone-card.med .zone-risk{color:var(--amber)}
+.zone-card.high .zone-risk{color:var(--coral)}
+.zone-price{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--white);margin-top:4px}
+.zone-price span{font-size:12px;color:var(--muted);font-weight:400}
+
+.fraud-items{display:flex;flex-direction:column;gap:14px}
+.fraud-item{
+  background:var(--card);border-radius:12px;padding:16px 18px;
+  display:flex;align-items:center;gap:14px;
+  border:1px solid rgba(255,255,255,.06);
+  opacity:0;transform:translateX(20px);
+  transition:all .4s cubic-bezier(.22,1,.36,1);
+}
+.fraud-item.show{opacity:1;transform:translateX(0)}
+.fraud-icon{
+  width:38px;height:38px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;flex-shrink:0;
+}
+.fraud-item.ok .fraud-icon{background:rgba(0,201,167,.1)}
+.fraud-item.warn .fraud-icon{background:rgba(249,115,22,.1)}
+.fraud-title{font-size:14px;font-weight:500;color:var(--white)}
+.fraud-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.fraud-badge{
+  margin-left:auto;font-size:11px;font-weight:500;
+  padding:4px 10px;border-radius:8px;white-space:nowrap;
+}
+.fraud-item.ok .fraud-badge{background:rgba(0,201,167,.1);color:var(--teal)}
+.fraud-item.warn .fraud-badge{background:rgba(249,115,22,.1);color:var(--coral)}
+
+/* ══════════════════════════════════════════════════════ */
+/* SLIDE 5 — TECH STACK */
+/* ══════════════════════════════════════════════════════ */
+#slide-5{background:var(--navy);gap:40px}
+.s5-title{font-family:'Syne',sans-serif;font-size:44px;font-weight:800;color:var(--white);text-align:center}
+.s5-title span{color:var(--teal)}
+.stack-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  width:100%;padding:0 40px;
+}
+.stack-card{
+  background:var(--card);border:1px solid rgba(255,255,255,.07);
+  border-radius:16px;padding:22px 24px;
+  display:flex;flex-direction:column;gap:10px;
+  opacity:0;transform:translateY(20px);
+  transition:all .45s cubic-bezier(.22,1,.36,1);
+  position:relative;overflow:hidden;
+}
+.stack-card.show{opacity:1;transform:translateY(0)}
+.stack-card::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+}
+.stack-card.frontend::after{background:linear-gradient(90deg,var(--teal),transparent)}
+.stack-card.backend::after{background:linear-gradient(90deg,var(--amber),transparent)}
+.stack-card.ai::after{background:linear-gradient(90deg,#a78bfa,transparent)}
+.stack-card.data::after{background:linear-gradient(90deg,#60a5fa,transparent)}
+.stack-card.api::after{background:linear-gradient(90deg,var(--teal2),transparent)}
+.stack-card.pay::after{background:linear-gradient(90deg,#34d399,transparent)}
+.stack-category{
+  font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.1em;
+}
+.stack-card.frontend .stack-category{color:var(--teal)}
+.stack-card.backend .stack-category{color:var(--amber)}
+.stack-card.ai .stack-category{color:#a78bfa}
+.stack-card.data .stack-category{color:#60a5fa}
+.stack-card.api .stack-category{color:var(--teal2)}
+.stack-card.pay .stack-category{color:#34d399}
+.stack-items{display:flex;flex-wrap:wrap;gap:8px}
+.stack-tag{
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
+  color:var(--white);padding:5px 12px;border-radius:20px;
+  font-size:13px;font-weight:500;
+}
+
+/* ══════════════════════════════════════════════════════ */
+/* SLIDE 6 — ROADMAP + CLOSE */
+/* ══════════════════════════════════════════════════════ */
+#slide-6{background:var(--navy);gap:0;justify-content:center}
+.s6-top{text-align:center;margin-bottom:44px}
+.s6-title{font-family:'Syne',sans-serif;font-size:48px;font-weight:800;color:var(--white);line-height:1.1}
+.s6-title span{color:var(--teal)}
+.phases-row{display:flex;gap:16px;padding:0 60px;margin-bottom:44px;width:100%}
+.phase-card{
+  flex:1;background:var(--card);border:1px solid rgba(255,255,255,.08);
+  border-radius:16px;padding:24px;
+  opacity:0;transform:translateY(25px);
+  transition:all .5s cubic-bezier(.22,1,.36,1);
+}
+.phase-card.show{opacity:1;transform:translateY(0)}
+.phase-num{
+  font-family:'Syne',sans-serif;font-size:11px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.12em;margin-bottom:6px;
+}
+.phase-card:nth-child(1) .phase-num{color:var(--teal)}
+.phase-card:nth-child(2) .phase-num{color:var(--amber)}
+.phase-card:nth-child(3) .phase-num{color:#a78bfa}
+.phase-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--white);margin-bottom:6px}
+.phase-date{font-size:12px;color:var(--muted);margin-bottom:14px}
+.phase-items{display:flex;flex-direction:column;gap:7px}
+.phase-item{
+  display:flex;align-items:center;gap:8px;
+  font-size:13px;color:rgba(255,255,255,.75);
+}
+.phase-item::before{content:'→';font-size:11px}
+.phase-card:nth-child(1) .phase-item::before{color:var(--teal)}
+.phase-card:nth-child(2) .phase-item::before{color:var(--amber)}
+.phase-card:nth-child(3) .phase-item::before{color:#a78bfa}
+
+.s6-footer{
+  background:linear-gradient(90deg,rgba(0,201,167,.08),rgba(0,0,0,0),rgba(245,158,11,.08));
+  border:1px solid rgba(255,255,255,.08);border-radius:16px;
+  padding:20px 40px;margin:0 60px;
+  display:flex;align-items:center;justify-content:space-between;
+  opacity:0;transform:translateY(20px);
+  transition:all .5s cubic-bezier(.22,1,.36,1) .6s;
+}
+.s6-footer.show{opacity:1;transform:translateY(0)}
+.s6-footer-text{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--white)}
+.s6-footer-text span{color:var(--teal)}
+.s6-hackathon{font-size:13px;color:var(--muted);text-align:right}
+.s6-hackathon strong{color:var(--amber);display:block;font-size:15px}
+
+/* ── GLOW ORBS (decorative) ── */
+.orb{
+  position:absolute;border-radius:50%;pointer-events:none;filter:blur(80px);opacity:0.12;
+}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- GLOW ORBS -->
+  <div class="orb" style="width:400px;height:400px;background:#00c9a7;top:-100px;left:-100px"></div>
+  <div class="orb" style="width:300px;height:300px;background:#f59e0b;bottom:-80px;right:-80px"></div>
+
+  <!-- PROGRESS -->
+  <div id="progress-bar"></div>
+  <div id="slide-counter">01 / 06</div>
+  <div id="controls">
+    <div class="dot active" onclick="goTo(0)"></div>
+    <div class="dot" onclick="goTo(1)"></div>
+    <div class="dot" onclick="goTo(2)"></div>
+    <div class="dot" onclick="goTo(3)"></div>
+    <div class="dot" onclick="goTo(4)"></div>
+    <div class="dot" onclick="goTo(5)"></div>
+  </div>
+  <button id="play-btn" onclick="togglePlay()">⏸ Auto-Play ON</button>
+  <button id="nav-prev" onclick="prevSlide()">‹</button>
+  <button id="nav-next" onclick="nextSlide()">›</button>
+
+  <!-- ══ SLIDE 1 ══ -->
+  <div class="slide active" id="slide-1">
+    <div class="logo-badge fade-up show">
+      <div class="logo-shield"></div>
+      <div class="logo-text"><span>Gig</span>Shield</div>
+    </div>
+
+    <div class="s1-rain-bg" id="rain-container"></div>
+
+    <div class="s1-content">
+      <div class="chip fade-up" style="transition-delay:.1s">DEVTrails 2026 · Guidewire Hackathon</div>
+      <div class="s1-eyebrow fade-up" style="transition-delay:.2s">The Problem</div>
+      <div class="s1-headline fade-up" style="transition-delay:.3s">
+        Arjun works in the <span class="hl">rain.</span><br>
+        But the rain stops <span class="hl2">his income.</span>
+      </div>
+      <div class="s1-body fade-up" style="transition-delay:.4s">
+        Every monsoon season, Chennai's delivery workers lose 20–30% of their earnings.
+        There is no insurance. No safety net. No protection.
+      </div>
+      <div class="s1-stat fade-up" style="transition-delay:.5s">
+        <div class="num">20–30%</div>
+        <div class="desc">monthly income lost due to external disruptions</div>
+      </div>
+    </div>
+
+    <div class="s1-persona">
+      <div class="persona-avatar fade-up" style="transition-delay:.3s">
+        <div class="avatar-icon">🛵</div>
+      </div>
+      <div class="persona-name fade-up" style="transition-delay:.4s">Arjun Kumar</div>
+      <div class="persona-sub fade-up" style="transition-delay:.45s">Swiggy Partner · Velachery, Chennai</div>
+      <div class="income-cards">
+        <div class="income-card good fade-up" style="transition-delay:.5s">
+          <div class="label">Normal Day</div>
+          <div class="value">₹900</div>
+        </div>
+        <div class="income-card bad fade-up" style="transition-delay:.55s">
+          <div class="label">Monsoon Day</div>
+          <div class="value">₹200</div>
+        </div>
+        <div class="loss-badge fade-up" style="transition-delay:.6s">
+          ↓ ₹700 income lost · no help
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 2 ══ -->
+  <div class="slide" id="slide-2">
+    <div class="logo-badge"><div class="logo-shield"></div><div class="logo-text"><span>Gig</span>Shield</div></div>
+    <div class="s2-shield fade-up">
+      <svg viewBox="0 0 48 48" fill="none">
+        <path d="M24 6L38 12V24C38 32 30 38 24 42C18 38 10 32 10 24V12L24 6Z" stroke="#00c9a7" stroke-width="2" fill="rgba(0,201,167,.1)"/>
+        <path d="M17 24L22 29L31 20" stroke="#00c9a7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="s2-title fade-up" style="transition-delay:.1s"><span>Gig</span>Shield</div>
+    <div class="s2-tagline fade-up" style="transition-delay:.2s">
+      An <strong>AI-powered parametric insurance platform</strong> that automatically protects delivery workers from income loss — no forms, no calls, no waiting.
+    </div>
+    <div class="s2-pills fade-up" style="transition-delay:.3s">
+      <div class="pill"><div class="pill-dot" style="background:var(--teal)"></div>Automated Payouts</div>
+      <div class="pill"><div class="pill-dot" style="background:var(--amber)"></div>Weekly Pricing</div>
+      <div class="pill"><div class="pill-dot" style="background:#a78bfa"></div>AI Fraud Detection</div>
+      <div class="pill"><div class="pill-dot" style="background:var(--coral)"></div>Zero Manual Claims</div>
+    </div>
+    <div class="s2-oneliner fade-up" style="transition-delay:.4s">
+      Persona: <span>Food Delivery (Swiggy / Zomato)</span> · City: <span>Chennai</span> · Coverage: <span>Income Loss Only</span>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 3 ══ -->
+  <div class="slide" id="slide-3">
+    <div class="logo-badge"><div class="logo-shield"></div><div class="logo-text"><span>Gig</span>Shield</div></div>
+    <div class="s3-header">
+      <div class="chip" style="margin-bottom:16px">Platform Workflow</div>
+      <div class="s3-title">How <span>GigRakshak</span> Works</div>
+    </div>
+    <div class="steps-row">
+      <div class="step" id="st1">
+        <div class="step-num">01</div>
+        <div class="step-line"></div>
+        <div class="step-icon">📋</div>
+        <div class="step-label">Register</div>
+        <div class="step-desc">Worker onboards with zone, platform & income data</div>
+        <div class="step-tag">2 minutes</div>
+      </div>
+      <div class="step" id="st2">
+        <div class="step-num">02</div>
+        <div class="step-line"></div>
+        <div class="step-icon">🤖</div>
+        <div class="step-label">AI Risk Score</div>
+        <div class="step-desc">ML model calculates zone risk & weekly premium</div>
+        <div class="step-tag">Instant</div>
+      </div>
+      <div class="step" id="st3">
+        <div class="step-num">03</div>
+        <div class="step-line"></div>
+        <div class="step-icon">⚡</div>
+        <div class="step-label">Auto-Trigger</div>
+        <div class="step-desc">Disruption detected · GPS verified · claim auto-created</div>
+        <div class="step-tag">Real-time</div>
+      </div>
+      <div class="step" id="st4">
+        <div class="step-num">04</div>
+        <div class="step-icon">💸</div>
+        <div class="step-label">Instant Payout</div>
+        <div class="step-desc">Compensation sent to UPI / Razorpay</div>
+        <div class="step-tag">Under 5 mins</div>
+      </div>
+    </div>
+    <div class="scenario-box">
+      <div>
+        <div class="scenario-label">Live scenario</div>
+        <div class="scenario-text">Rainfall exceeds <strong style="color:var(--teal)">35mm/hr</strong> in Velachery · Arjun's GPS confirmed in zone · Delivery orders dropped <strong style="color:var(--coral)">68%</strong></div>
+      </div>
+      <div class="scenario-divider"></div>
+      <div>
+        <div class="scenario-label">AI Verification</div>
+        <div class="scenario-text">CDS Score: <strong style="color:var(--amber)">0.84</strong> → Full payout triggered automatically</div>
+      </div>
+      <div class="scenario-divider"></div>
+      <div class="payout-badge">
+        <div class="payout-amount">₹580</div>
+        <div class="payout-label">sent to UPI in 4 min</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 4 ══ -->
+  <div class="slide" id="slide-4">
+    <div class="logo-badge"><div class="logo-shield"></div><div class="logo-text"><span>Gig</span>Shield</div></div>
+    <div class="s4-left">
+      <div class="s4-section-title">AI Risk Engine</div>
+      <div class="s4-big-title">Hyper-local <span>risk zones</span> power dynamic pricing</div>
+      <div style="font-size:14px;color:var(--muted);line-height:1.6">XGBoost model trained on Chennai flood history, AQI trends, and delivery order patterns. Premium recalculated every Monday.</div>
+      <div class="zone-map">
+        <div class="zone-card low" id="zc1">
+          <div class="zone-name">Anna Nagar</div>
+          <div class="zone-risk">Low Risk</div>
+          <div class="zone-price">₹15 <span>/ week</span></div>
+        </div>
+        <div class="zone-card med" id="zc2">
+          <div class="zone-name">T. Nagar</div>
+          <div class="zone-risk">Medium Risk</div>
+          <div class="zone-price">₹20 <span>/ week</span></div>
+        </div>
+        <div class="zone-card high" id="zc3">
+          <div class="zone-name">Velachery</div>
+          <div class="zone-risk">High Risk</div>
+          <div class="zone-price">₹27 <span>/ week</span></div>
+        </div>
+        <div class="zone-card high" id="zc4">
+          <div class="zone-name">Saidapet</div>
+          <div class="zone-risk">High Risk</div>
+          <div class="zone-price">₹25 <span>/ week</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="s4-right">
+      <div class="s4-section-title">Fraud Detection</div>
+      <div class="s4-big-title">Isolation Forest catches <span>fake claims</span> instantly</div>
+      <div style="font-size:14px;color:var(--muted);line-height:1.6">Every claim cross-validates GPS location, weather API, movement patterns, and claim history before approval.</div>
+      <div class="fraud-items">
+        <div class="fraud-item ok" id="fi1">
+          <div class="fraud-icon">📍</div>
+          <div>
+            <div class="fraud-title">GPS confirmed in Velachery</div>
+            <div class="fraud-sub">Location matches disruption zone</div>
+          </div>
+          <div class="fraud-badge">✓ Valid</div>
+        </div>
+        <div class="fraud-item ok" id="fi2">
+          <div class="fraud-icon">🌧️</div>
+          <div>
+            <div class="fraud-title">Rainfall 42mm/hr detected</div>
+            <div class="fraud-sub">OpenWeather API confirmed</div>
+          </div>
+          <div class="fraud-badge">✓ Valid</div>
+        </div>
+        <div class="fraud-item warn" id="fi3">
+          <div class="fraud-icon">🚫</div>
+          <div>
+            <div class="fraud-title">GPS movement during claimed curfew</div>
+            <div class="fraud-sub">Worker seen in 3 zones during event</div>
+          </div>
+          <div class="fraud-badge">⚠ Flagged</div>
+        </div>
+        <div class="fraud-item ok" id="fi4">
+          <div class="fraud-icon">📊</div>
+          <div>
+            <div class="fraud-title">No duplicate claims found</div>
+            <div class="fraud-sub">Clean claim history · first event this week</div>
+          </div>
+          <div class="fraud-badge">✓ Clean</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 5 ══ -->
+  <div class="slide" id="slide-5">
+    <div class="logo-badge"><div class="logo-shield"></div><div class="logo-text"><span>Gig</span>Shield</div></div>
+    <div class="chip">Architecture</div>
+    <div class="s5-title">Built on a <span>production-grade</span> stack</div>
+    <div class="stack-grid">
+      <div class="stack-card frontend" id="sc1">
+        <div class="stack-category">Frontend</div>
+        <div class="stack-items">
+          <span class="stack-tag">React.js</span>
+          <span class="stack-tag">Tailwind CSS</span>
+          <span class="stack-tag">PWA</span>
+        </div>
+      </div>
+      <div class="stack-card backend" id="sc2">
+        <div class="stack-category">Backend</div>
+        <div class="stack-items">
+          <span class="stack-tag">Node.js</span>
+          <span class="stack-tag">Express.js</span>
+          <span class="stack-tag">REST API</span>
+        </div>
+      </div>
+      <div class="stack-card ai" id="sc3">
+        <div class="stack-category">AI / ML</div>
+        <div class="stack-items">
+          <span class="stack-tag">Python</span>
+          <span class="stack-tag">XGBoost</span>
+          <span class="stack-tag">Isolation Forest</span>
+          <span class="stack-tag">LSTM</span>
+        </div>
+      </div>
+      <div class="stack-card data" id="sc4">
+        <div class="stack-category">Database</div>
+        <div class="stack-items">
+          <span class="stack-tag">PostgreSQL</span>
+          <span class="stack-tag">MongoDB</span>
+        </div>
+      </div>
+      <div class="stack-card api" id="sc5">
+        <div class="stack-category">External APIs</div>
+        <div class="stack-items">
+          <span class="stack-tag">OpenWeather</span>
+          <span class="stack-tag">AQICN</span>
+          <span class="stack-tag">Google Maps</span>
+        </div>
+      </div>
+      <div class="stack-card pay" id="sc6">
+        <div class="stack-category">Payments</div>
+        <div class="stack-items">
+          <span class="stack-tag">Razorpay</span>
+          <span class="stack-tag">UPI Sandbox</span>
+          <span class="stack-tag">WhatsApp API</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 6 ══ -->
+  <div class="slide" id="slide-6">
+    <div class="logo-badge"><div class="logo-shield"></div><div class="logo-text"><span>Gig</span>Shield</div></div>
+    <div class="s6-top">
+      <div class="chip" style="margin-bottom:16px">6-Week Roadmap</div>
+      <div class="s6-title">Building <span>GigRakshak</span><br>phase by phase</div>
+    </div>
+    <div class="phases-row">
+      <div class="phase-card" id="pc1">
+        <div class="phase-num">Phase 01</div>
+        <div class="phase-title">Ideation & Foundation</div>
+        <div class="phase-date">March 4 – 20</div>
+        <div class="phase-items">
+          <div class="phase-item">Persona & workflow defined</div>
+          <div class="phase-item">AI strategy designed</div>
+          <div class="phase-item">GitHub repo set up</div>
+          <div class="phase-item">UI prototype ready</div>
+        </div>
+      </div>
+      <div class="phase-card" id="pc2">
+        <div class="phase-num">Phase 02</div>
+        <div class="phase-title">Automation & Protection</div>
+        <div class="phase-date">March 21 – April 4</div>
+        <div class="phase-items">
+          <div class="phase-item">Registration + onboarding</div>
+          <div class="phase-item">Dynamic premium engine</div>
+          <div class="phase-item">Parametric triggers (5)</div>
+          <div class="phase-item">Auto claims processing</div>
+        </div>
+      </div>
+      <div class="phase-card" id="pc3">
+        <div class="phase-num">Phase 03</div>
+        <div class="phase-title">Scale & Optimise</div>
+        <div class="phase-date">April 5 – 17</div>
+        <div class="phase-items">
+          <div class="phase-item">Advanced fraud detection</div>
+          <div class="phase-item">Instant payout system</div>
+          <div class="phase-item">Worker + admin dashboards</div>
+          <div class="phase-item">Final demo & pitch deck</div>
+        </div>
+      </div>
+    </div>
+    <div class="s6-footer" id="s6footer">
+      <div>
+        <div class="s6-footer-text">Every gig worker deserves a <span>safety net.</span></div>
+        <div style="font-size:13px;color:var(--muted);margin-top:4px">GigRakshak · Team TrailBytes · DEVTrails 2026</div>
+      </div>
+      <div class="s6-hackathon">
+        <strong>Guidewire DEVTrails 2026</strong>
+        University Hackathon · Phase 1 Submission
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const SLIDE_DURATIONS = [15000, 15000, 25000, 25000, 20000, 20000];
+let current = 0, timer = null, progress = null, elapsed = 0, isPlaying = true;
+const slides = document.querySelectorAll('.slide');
+const dots = document.querySelectorAll('.dot');
+const bar = document.getElementById('progress-bar');
+const counter = document.getElementById('slide-counter');
+
+// ── RAIN ANIMATION (slide 1) ──
+function makeRain(){
+  const c = document.getElementById('rain-container');
+  for(let i=0;i<60;i++){
+    const d = document.createElement('div');
+    d.classList.add('raindrop');
+    const h = 40+Math.random()*80;
+    d.style.cssText=`left:${Math.random()*100}%;height:${h}px;top:${Math.random()*-200}px;
+      animation-duration:${.6+Math.random()*.8}s;animation-delay:${Math.random()*2}s;opacity:${.2+Math.random()*.4}`;
+    c.appendChild(d);
+  }
+}
+makeRain();
+
+// ── SLIDE ANIMATIONS ──
+function animateSlide(idx){
+  const n = idx+1;
+  if(n===1){
+    document.querySelectorAll('#slide-1 .fade-up').forEach((el,i)=>{
+      setTimeout(()=>el.classList.add('show'),100+i*100);
+    });
+  }
+  if(n===2){
+    document.querySelectorAll('#slide-2 .fade-up').forEach((el,i)=>{
+      setTimeout(()=>el.classList.add('show'),100+i*120);
+    });
+  }
+  if(n===3){
+    ['st1','st2','st3','st4'].forEach((id,i)=>{
+      setTimeout(()=>document.getElementById(id).classList.add('show'),200+i*180);
+    });
+  }
+  if(n===4){
+    ['zc1','zc2','zc3','zc4'].forEach((id,i)=>{
+      setTimeout(()=>document.getElementById(id).classList.add('show'),200+i*120);
+    });
+    ['fi1','fi2','fi3','fi4'].forEach((id,i)=>{
+      setTimeout(()=>document.getElementById(id).classList.add('show'),300+i*150);
+    });
+  }
+  if(n===5){
+    ['sc1','sc2','sc3','sc4','sc5','sc6'].forEach((id,i)=>{
+      setTimeout(()=>document.getElementById(id).classList.add('show'),150+i*100);
+    });
+  }
+  if(n===6){
+    ['pc1','pc2','pc3'].forEach((id,i)=>{
+      setTimeout(()=>document.getElementById(id).classList.add('show'),200+i*180);
+    });
+    setTimeout(()=>document.getElementById('s6footer').classList.add('show'),800);
+  }
+}
+
+function resetAnimations(idx){
+  const n = idx+1;
+  if(n===3) ['st1','st2','st3','st4'].forEach(id=>document.getElementById(id).classList.remove('show'));
+  if(n===4){
+    ['zc1','zc2','zc3','zc4'].forEach(id=>document.getElementById(id).classList.remove('show'));
+    ['fi1','fi2','fi3','fi4'].forEach(id=>document.getElementById(id).classList.remove('show'));
+  }
+  if(n===5) ['sc1','sc2','sc3','sc4','sc5','sc6'].forEach(id=>document.getElementById(id).classList.remove('show'));
+  if(n===6){
+    ['pc1','pc2','pc3'].forEach(id=>document.getElementById(id).classList.remove('show'));
+    document.getElementById('s6footer').classList.remove('show');
+  }
+  if(n===1) document.querySelectorAll('#slide-1 .fade-up').forEach(el=>el.classList.remove('show'));
+  if(n===2) document.querySelectorAll('#slide-2 .fade-up').forEach(el=>el.classList.remove('show'));
+}
+
+// ── NAVIGATION ──
+function goTo(idx){
+  if(idx===current) return;
+  resetAnimations(current);
+  slides[current].classList.remove('active','enter');
+  slides[current].classList.add('exit');
+  setTimeout(()=>slides[current].classList.remove('exit'),500);
+  current=idx;
+  slides[current].classList.add('active','enter');
+  dots.forEach((d,i)=>d.classList.toggle('active',i===current));
+  counter.textContent = String(current+1).padStart(2,'0')+' / 06';
+  elapsed=0;
+  bar.style.width='0%';
+  setTimeout(()=>animateSlide(current),100);
+  if(isPlaying) startProgress();
+}
+function nextSlide(){goTo((current+1)%6)}
+function prevSlide(){goTo((current+5)%6)}
+
+// ── PROGRESS ──
+function startProgress(){
+  clearInterval(timer);clearInterval(progress);
+  const dur = SLIDE_DURATIONS[current];
+  elapsed=0;
+  progress=setInterval(()=>{
+    elapsed+=100;
+    bar.style.width=(elapsed/dur*100)+'%';
+  },100);
+  timer=setTimeout(()=>{
+    clearInterval(progress);
+    if(isPlaying) nextSlide();
+  },dur);
+}
+
+function togglePlay(){
+  isPlaying=!isPlaying;
+  const btn=document.getElementById('play-btn');
+  if(isPlaying){btn.textContent='⏸ Auto-Play ON';startProgress();}
+  else{btn.textContent='▶ Auto-Play OFF';clearInterval(timer);clearInterval(progress);}
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='Space') nextSlide();
+  if(e.key==='ArrowLeft') prevSlide();
+});
+
+// init
+animateSlide(0);
+startProgress();
+</script>
+</body>
+</html>
