@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const ADMIN_API = axios.create({ baseURL: 'http://localhost:5000/api/admin' });
+const ADMIN_API = axios.create({ baseURL: (process.env.REACT_APP_API_URL || (process.env.NODE_ENV === 'production' ? 'https://gigshield-backend-p3-v3-final-sh.onrender.com/api' : 'http://localhost:5000/api')) + '/admin' });
 
 ADMIN_API.interceptors.request.use(config => {
   const token = localStorage.getItem('adminToken');
